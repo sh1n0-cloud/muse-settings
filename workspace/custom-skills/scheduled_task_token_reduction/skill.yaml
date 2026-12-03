@@ -1,0 +1,5 @@
+name: "scheduled_task_token_reduction"
+title: "Scheduled task token reduction"
+description: "Register new polling and watch jobs on the hook gate mechanism by default （ポーリング・見守りの登録はゲート機構で）, and measure empty-run rates and per-run token cost of existing Muse scheduled jobs （定期タスクのトークン使用量と空振り率） from the run records, then cut the cost with hook gates, wider intervals, or moving deterministic checks out of the model, verified in shadow mode before switching."
+category: "Work and knowledge"
+include_in_prompt: false

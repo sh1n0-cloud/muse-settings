@@ -1,0 +1,5 @@
+name: "polling_interval_settings"
+title: "Polling Interval Settings （ポーリング間隔の設定）"
+description: "Set or change the polling interval of a hook gate or watch （ポーリング間隔の設定・変更、ゲートの間隔を揃える） so the outer poll and every inner interval stay aligned, then verify and report the effective interval."
+category: "Work and knowledge"
+include_in_prompt: false
