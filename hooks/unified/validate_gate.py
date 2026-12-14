@@ -14,6 +14,17 @@ def require(ok, message):
         raise ValidationError(message)
 
 
+def validate_string_list(value, label):
+    require(isinstance(value, list) and all(isinstance(x, str) and x for x in value), f'{label} must be a list of non-empty strings')
+
+
+def validate_sqlite_params(value):
+    scalar = (str, bytes, int, float)
+    require(isinstance(value, (list, dict)), 'SQLite params must be a list or mapping')
+    values = value if isinstance(value, list) else value.values()
+    require(all(x is None or isinstance(x, scalar) for x in values), 'SQLite params must contain scalar values')
+
+
 def validate(c):
     require(isinstance(c, dict) and c.get('schema') == 'unified-gate/v1', 'schema is invalid')
     require(set(c) == {'schema', 'hosts', 'hooks', 'items'}, 'top level keys are invalid')
@@ -44,6 +55,8 @@ def validate(c):
         required = {'remote_files': {'kind', 'host', 'dir', 'glob'}, 'local_json': {'kind', 'path'}, 'local_sqlite': {'kind', 'path', 'table'} if 'path' in s or 'table' in s else {'kind', 'db', 'query'}}[kind]
         require(required <= s.keys() and set(s) <= required | ({'params'} if kind == 'local_sqlite' and 'query' in required else set()), 'source has missing or extra fields')
         require(all(isinstance(s[k], str) and s[k] for k in required), 'source has wrong field types')
+        if kind == 'local_sqlite' and 'params' in s:
+            validate_sqlite_params(s['params'])
         if kind == 'remote_files':
             require(s['host'] in c['hosts'], 'host is not defined')
         if kind == 'local_sqlite' and 'query' in s:
@@ -52,6 +65,11 @@ def validate(c):
         require(kind == 'local_json' or item['select'] == '$', 'select must be $ for this source kind')
         expect = item['expect']
         require(isinstance(expect, dict) and expect.get('source_present') is True and set(expect) <= {'source_present', 'require', 'record_keys', 'columns'}, 'expect is invalid')
+        for field in ('require', 'record_keys', 'columns'):
+            if field in expect:
+                validate_string_list(expect[field], f'expect.{field}')
+        require(kind == 'local_sqlite' or 'columns' not in expect, 'expect.columns only applies to local_sqlite')
+        require(kind == 'local_json' or 'require' not in expect, 'expect.require only applies to local_json')
         require(isinstance(item.get('where', []), list), 'where is invalid')
         for cond in item.get('where', []):
             require(isinstance(cond, dict) and set(cond) == {'field', 'op', 'value'} and isinstance(cond['field'], str) and cond['field'], 'where condition is invalid')

@@ -11,9 +11,9 @@
 | パス | 内容 |
 | --- | --- |
 | `polling-gate.md` | ポーリングゲートのドキュメント。仕組み、設定ファイルの項目、導入手順。 |
-| `hooks/unified/unified-gate.py` | ゲートのエンジン。宣言的な設定を1つ読み、そのフックに登録された取得元をすべて評価し、FIRE か SILENT を出力する。Python 標準ライブラリのみ。 |
+| `hooks/unified/unified-gate.py` | 取得元の評価と状態管理を担当する。単体では FIRE / SILENT を返し、ラッパー経由ではロック中に wake を呼ぶ。 |
 | `hooks/unified/validate_gate.py` | 設定の検証器。設定を編集するたびに実行し、OK と表示されたときだけ変更を残す。 |
-| `hooks/unified/unified-gate.sh` | フック実行時のラッパー。現在のフック ID でエンジンを実行し、FIRE のときだけエージェントを起こす。 |
+| `hooks/unified/unified-gate.sh` | 現在のフック ID でエンジンを実行し、発火しないときに silent を返す。 |
 | `hooks/unified/gate.example.json` | 例の設定。架空の見守りが3件、取得元の種類ごとに1件ずつ入っている。自分の `gate.json` に置き換える。 |
 | `hooks/definitions/example-gate.json` | 例のフック定義。60秒ごとにゲートをポーリングし、エージェントを起こす通知をチャットへ届ける。届け先のチャット ID はプレースホルダである。 |
 | `workspace/custom-skills/scheduled_task_token_reduction/` | 手法のスキル。まず空振りのコストを測り、既定でゲート化し、偽陰性ゼロのシャドー運用で切り替え、旧定義をロールバック用に残す。 |

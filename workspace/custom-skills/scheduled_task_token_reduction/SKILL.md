@@ -40,7 +40,7 @@
 
 ## Switch safely
 
-- Run every new gate in shadow mode first, recording each poll's evaluation so what it would have woken can be reconstructed without doing the work. Switch to live only after a comparison window shows zero false negatives against the old path. For a change-based gate, which the unified gate cannot shadow-compare directly, reconstruct would-be wakes offline from the logged matched keys, or run it live alongside the old path with the old path still delivering.
+- Run every new gate in shadow mode first, recording each poll's evaluation so what it would have woken can be reconstructed without doing the work. Switch to live only after a comparison window shows zero false negatives against the old path. For a change-based gate, which the unified gate cannot shadow-compare directly, reconstruct would-be wakes offline from each item’s logged digest, count, and evaluation status (compare consecutive polls and apply the configured timing rules), or run it live alongside the old path with the old path still delivering.
 
 - Keep the old job definition in place, disabled, when you switch, so the change can be rolled back. Add a low-frequency safetynet run of the old full check when a missed wake would matter.
 
